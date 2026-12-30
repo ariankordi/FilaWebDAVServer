@@ -14,7 +14,7 @@ let package = Package(
     // extractor only walks the app target, so a `String(localized:)` here is
     // invisible to it and an app-catalogue entry for it is pruned as stale.
     defaultLocalization: "en",
-    platforms: [.iOS(.v15), .macOS(.v13), .macCatalyst(.v15)],
+    platforms: [.iOS(.v15), .tvOS(.v15), .macOS(.v13), .macCatalyst(.v15)],
     products: [
         .library(name: "FilaProtocol", targets: ["FilaProtocol"]),
         .library(name: "FilaFileOps", type: .static, targets: ["FilaFileOps"]),

@@ -1,4 +1,6 @@
+#if !os(tvOS)
 import CTerminalSession
+#endif
 import Darwin
 import Dispatch
 import FilaProtocol
@@ -41,6 +43,8 @@ public struct TerminalLaunch: Sendable {
     public let userIdentifier: uid_t
 }
 
+// tvOS does not allow starting processes, so it has no terminal.
+#if !os(tvOS)
 public extension FileOperations {
     static func runTerminalSessionIfRequested() {
         fila_terminal_session_if_requested(CommandLine.argc, CommandLine.unsafeArgv)
@@ -53,3 +57,4 @@ public extension FileOperations {
         return try TerminalSpawn.run(plan, sessionHolder: holder, columns: request.columns, rows: request.rows)
     }
 }
+#endif

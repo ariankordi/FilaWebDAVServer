@@ -82,6 +82,10 @@ public final class FileJob: @unchecked Sendable {
             throw FilaFailure(code: .invalidRequest, systemError: EINVAL)
         }
         for source in request.sources { _ = try FilaPath.canonical(source) }
+        #if os(tvOS)
+        // The helper cannot be started, because tvOS has no posix_spawn.
+        throw FilaFailure(code: .invalidRequest, systemError: ENOSYS, path: helper)
+        #else
         return try ArchiveHelperRun.run(
             helper: helper,
             task: ArchiveHelperTask(request: request, bootstrapRoot: operations.bootstrapRoot),
@@ -89,6 +93,7 @@ public final class FileJob: @unchecked Sendable {
             report: report,
             note: note,
         )
+        #endif
     }
 
     private func perform(tally: JobTally, matches: @escaping (SearchBatch) -> Void) throws {

@@ -1,3 +1,5 @@
+// tvOS does not allow starting processes.
+#if !os(tvOS)
 import Darwin
 import FilaProtocol
 import Foundation
@@ -130,3 +132,4 @@ private struct CStringArray {
         pointer.deallocate()
     }
 }
+#endif

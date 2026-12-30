@@ -1,3 +1,5 @@
+// tvOS does not allow starting processes.
+#if !os(tvOS)
 import Darwin
 import Dispatch
 import FilaProtocol
@@ -132,3 +134,4 @@ enum ArchiveHelperRun {
         if !discarding, !pending.isEmpty { each(pending) }
     }
 }
+#endif

@@ -1,3 +1,6 @@
+#include <TargetConditionals.h>
+// tvOS does not allow starting processes.
+#if !TARGET_OS_TV
 #include "CTerminalSession.h"
 #include <errno.h>
 #include <limits.h>
@@ -128,4 +131,5 @@ int main(int argc, char **argv) {
     fila_terminal_session_if_requested(argc, argv);
     return 64;
 }
+#endif
 #endif
