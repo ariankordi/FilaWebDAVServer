@@ -7,7 +7,7 @@ extension WebDAVHandler {
     func options(on http: HTTPConnection) async throws -> Int {
         // MS-Author-Via: DAV is required for macOS Finder to mount writable.
         try await sendStatus(http, 200, headers: [
-            ("Allow", Self.allowedMethods),
+            ("Allow", configuration.isReadOnly ? Self.readOnlyMethods : Self.allowedMethods),
             ("Accept-Ranges", "bytes"),
             ("MS-Author-Via", "DAV"),
         ])

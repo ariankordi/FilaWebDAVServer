@@ -11,6 +11,7 @@ struct WebDAVHandler {
 
     static let discardableBodyByteCount = 1 * 1024 * 1024
     static let allowedMethods = "OPTIONS, GET, HEAD, PUT, DELETE, MKCOL, COPY, MOVE, PROPFIND"
+    static let readOnlyMethods = "OPTIONS, GET, HEAD, PROPFIND"
     static let assetPrefix = "/_fila/"
 
     func serve(_ http: HTTPConnection) async {
@@ -90,6 +91,11 @@ struct WebDAVHandler {
 
     private func route(_ request: HTTPRequest, path: String, on http: HTTPConnection) async throws -> Int {
         let mutates = ["PUT", "DELETE", "MKCOL", "MOVE", "COPY"].contains(request.method)
+        // Read-only shares refuse every mutating method here,
+        // before any of them reaches the file service.
+        if mutates, configuration.isReadOnly {
+            return try await sendStatus(http, 403, close: request.method == "PUT")
+        }
         let unsupportedCondition = request.header("if") != nil
             || request.header("if-match") != nil
             || request.header("if-unmodified-since") != nil
@@ -136,7 +142,7 @@ struct WebDAVHandler {
     }
 
     func isAuthorized(_ request: HTTPRequest) -> Bool {
-        HTTPAuthentication.isAuthorized(request, username: configuration.username, password: configuration.password, nonces: nonces)
+        !configuration.requiresAuthentication || HTTPAuthentication.isAuthorized(request, username: configuration.username, password: configuration.password, nonces: nonces)
     }
 
     func isServed(_ path: String) async -> Bool {

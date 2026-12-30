@@ -16,6 +16,10 @@ public final class WebDAVServer: @unchecked Sendable {
         public var serviceName: String
         public var webRoot: URL?
         public var typeIcon: (@Sendable (_ name: String, _ isDirectory: Bool) async -> Data?)?
+        /// When false, every request is accepted and the user name and password are ignored.
+        public var requiresAuthentication: Bool
+        /// When true, every method that would change a file is refused with 403.
+        public var isReadOnly: Bool
 
         public init(
             port: UInt16,
@@ -26,6 +30,8 @@ public final class WebDAVServer: @unchecked Sendable {
             serviceName: String = "Fila",
             webRoot: URL? = nil,
             typeIcon: (@Sendable (_ name: String, _ isDirectory: Bool) async -> Data?)? = nil,
+            requiresAuthentication: Bool = true,
+            isReadOnly: Bool = false,
         ) {
             self.port = port
             self.username = username
@@ -35,6 +41,8 @@ public final class WebDAVServer: @unchecked Sendable {
             self.serviceName = serviceName
             self.webRoot = webRoot
             self.typeIcon = typeIcon
+            self.requiresAuthentication = requiresAuthentication
+            self.isReadOnly = isReadOnly
         }
     }
 
@@ -96,7 +104,7 @@ public final class WebDAVServer: @unchecked Sendable {
     public var isRunning: Bool { if case .running = status { true } else { false } }
 
     public func start(_ configuration: Configuration) throws {
-        guard !configuration.password.isEmpty else { throw StartFailure.passwordRequired }
+        guard !configuration.requiresAuthentication || !configuration.password.isEmpty else { throw StartFailure.passwordRequired }
         guard let port = NWEndpoint.Port(rawValue: configuration.port) else { throw StartFailure.invalidPort }
 
         stop()
@@ -279,7 +287,7 @@ public final class WebDAVServer: @unchecked Sendable {
         onChange?()
     }
 
-    func note(_ text: String) {
+    public func note(_ text: String) {
         FilaLog.info("webdav \(text)")
         lock.lock()
         storedLog.append(LogEntry(date: Date(), text: text))
