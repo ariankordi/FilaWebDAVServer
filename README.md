@@ -1,119 +1,37 @@
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README_zh-Hans.md">简体中文</a>
-</p>
+# Fila Fork for WebDAV Server
 
-# Fila
+This fork adds a thin app that just runs a WebDAV server, and is made to work with [TrollStore-tvOS](https://github.com/straight-tamago/TrollStore-tvOS).
 
-Browse, organize, and edit files on your iPhone or iPad. Install Fila on a supported system environment to access system files with root privileges.
+## Overview
 
-![Preview](./Documentation/screenshots.png)
+**todo Download in Releases**
 
-## Install
+_Tested on: iPhone 8 @ iOS 16.5, Apple TV 4K 2021 @ tvOS 16.6_
 
-On a supported device, add the OwnGoal Studio repository in your preferred package manager:
+The server is made with SwiftUI, so as well as working on tvOS, it should also work on iOS.
 
-**[apt.owngoal.dev](https://apt.owngoal.dev/)**
+If you have trouble connecting to or using the WebDAV server... I did as well. I noticed that it only works if I connect with Finder. cURL or the web browser don't show me anything useful, responds 404 for some reason. I'm not sure why...
 
-Packages are also on [GitHub Releases](https://github.com/owngoal-dev/Fila/releases). Choose the file that matches how you install apps.
+**todo put iphone 8 and apple tv images**
 
-| Installation | Package | File access |
-| --- | --- | --- |
-| [roothide](https://github.com/roothide) bootstrap | `iphoneos-arm64e` `.deb` | Root access |
-| Rootless bootstrap (`/var/jb`) | `iphoneos-arm64` `.deb` | Root access |
-| TrollStore | `Fila_<version>.tipa` | Files the `mobile` user can reach |
-| AltStore, SideStore, or Sideloadly | `Fila_<version>.ipa` | Fila’s own files, files you import, and network shares |
+## Backstory
+I was looking in desperation for a way to supervise my Apple TV 4K, so I could do a delay OTA update.
 
-Requires iOS 15 or later. The `.deb` installs the app together with a root daemon, an archive helper, and a launchd job that starts the daemon on demand. That daemon is what gives Fila root access, so the `.tipa` and `.ipa`, which carry the app alone, do not have it. The `.ipa` is built without the privileged, Applications and Music modules, so it contains no private API.
+However, for some reason, both Apple TV 4K units I bought on eBay were on a weird MDM profile belonging to `applevideoorg+charter@gmail.com` (Charter Communications, Inc.).
 
-When sideloading, provision the same App Group for Fila, its Files extension, and its Save to Fila extension.
+**screenshot: weird mdm on atv 4k 1 and 2 (< after erasing)**
 
-## Features
+It imposed zero restrictions on the device, but it came back after a reset and disallowed me from registering in Apple Configurator 2 (and the MDM didn't make it supervised). The Apple TV also has no backups, so no tools can add it. AAARGHHHHHHHHH
 
-- **Organize**: Copy, move, rename, and delete files. Deleted items go to Trash by default, where you can restore them. Keep folders open in tabs, drag items between tabs and into other apps, and return to saved or recently visited locations through Favorites and Recents.
-- **Search**: Find files and folders by name. Search does not look inside file contents.
-- **Network shares**: Add SMB servers in Settings → Servers. Saved shares appear in the sidebar and browse like any other folder. Included in every package, the `.ipa` as well.
-- **Apps**: Browse installed apps and open their bundle or data folder when your installation allows it. Install `.deb`, `.tipa`, and `.ipa` packages straight from the file list.
-- **View and edit**: Edit text with syntax highlighting, find and soft wrap, and edit property lists. Preview images and PDFs, play audio and video, inspect binaries in hex, and read Mach-O details. Browse the Music library, import audio into it, and delete tracks.
-- **Archives**: Browse and extract ZIP, TAR, 7z, RAR, xar, cpio, ISO, CAB, LHA, and ar; 7z and RAR are read-only. Create ZIP and TAR archives, with gzip, bzip2, xz, LZMA, lzip, Zstandard, or LZ4 compression and a choice of three compression levels. A ZIP archive can be encrypted with AES-256 or ZipCrypto.
-- **Share**: Import files and photos, download from a URL, share with other apps, or publish a folder over the network through a browser or WebDAV client. Save to Fila in another app’s share sheet sends files to Fila’s Inbox.
-- **Files app**: On iOS 16 or later, open Fila documents from the Files app. Files cannot use Fila’s root access.
-- **Terminal**: With the `.deb`, run an executable or open a shell in the current folder. A session as root asks for Face ID, Touch ID, or your passcode. The `.tipa` and `.ipa` have no terminal.
-- **Inspect**: Read and change permissions, owner, flags, and extended attributes in Properties, and calculate checksums. Watch copies and downloads in Tasks, and read Fila’s own log in Settings.
-- **Deletion protection**: Fila refuses to delete, move, or replace key system folders. Everything inside them stays editable, and the daemon enforces the rule regardless of settings.
+Luckily I already had TrollStore (though I suppose it would also work if jailbroken), but didn't find any existing "BullshitBox" app with supervision features that worked on tvOS. That was to be expected, but I couldn't even find anything allowed filesystem access.
 
-Available folders and actions depend on how you install Fila. The interface is available in 13 languages: Arabic, English, French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Simplified Chinese, Spanish, Traditional Chinese, and Vietnamese.
+In the end, instead of making a major port of an app, I chose to make this thin WebDAV shell that lets you make the modifications you want on your PC, so you wouldn't have to fiddle around with the remote or whatever.
 
-## Using Fila
+**screenshot of the app running to get. profile. plists.**
 
-Tap a folder to browse it or a file to open it. Tapping a ZIP, 7z, RAR, or TAR archive extracts it into the same folder; to look inside instead, touch and hold it and choose Preview. Packages such as `.deb` and `.ipa` open on a tap. Touch and hold an item for Copy, Move, Rename, and Properties. Use Select to work with several items at once.
+After Claude slopped this up for me, the CloudConfigurationInfo.plist was right where I expected it to be on iOS, took all of the same values, and delayed OTAs worked perfectly after supervising and restarting. :)
 
-Deleted items go to Trash by default. Open Trash and choose Put Back to restore an item. To delete without the Trash, turn off Settings → General → File Operations → Use Trash. Delete Permanently and Empty Trash cannot be undone.
+## Upstream?
 
-To share a folder with another device, open Settings → File Sharing. Choose a folder, set a user name, password, and port, and turn on sharing. The user name is `fila` and the port is 8080 unless you change them. Fila shows the resulting address and a QR code to scan. On the other device connected to the same network, open that address in a browser or WebDAV client and sign in. Turn on Keep Sharing in Background to keep serving while Fila is not on screen. The connection is not encrypted, so share only on a network you trust.
+If [Lakr](https://github.com/Lakr233) wants me to submit this as a PR, I happily will. Otherwise, I guess it'll stay its own thing for the moment.
 
-To reach a network share, open Settings → Servers, add an SMB server with its address and credentials, and it appears in the sidebar. The same page edits and removes saved servers.
-
-## Fila WebDAV
-
-Fila WebDAV (the `FilaWebDAVServer` target) is a separate, small app that only shares files over WebDAV, for iPhone, iPad and Apple TV on iOS or tvOS 15 or later. Installed with TrollStore, it can share every file the `mobile` user can read.
-
-Press Start and open the address shown at the top in a WebDAV client. Web browsers can download files but cannot list folders, because the app does not include Fila’s web page.
-
-- Sharing is read-only by default, and authentication is off by default.
-- Sharing stops when the app leaves the screen. The device stays awake while sharing.
-- The connection is not encrypted, even with authentication on, so share only on a network you trust.
-
-Settings can be overridden for one launch with arguments named after the properties in [ShareSettings.swift](FilaWebDAVServer/ShareSettings.swift), such as `-rootPath /path`.
-
-## Links and Shortcuts
-
-Use `fila://` links in Shortcuts or other apps to open a folder, file, or screen. The destination must be reachable in your Fila installation. A `fila://` link only navigates or inspects; no link modifies or deletes files.
-
-| Link | Opens |
-| --- | --- |
-| `fila://` | Fila, keeping the current screen or restoring it on launch |
-| `fila://view/var/mobile/Documents` | A folder directly; a file is selected in its parent folder without preview |
-| `fila:///var/mobile/Documents` | The Documents folder; a file is selected in its parent folder |
-| `fila://open?path=/var/mobile` | The specified folder; a file is selected in its parent folder |
-| `fila://open?path=/var/mobile&tab=new` | The folder in a new tab, or the tab already showing it; a file's parent folder is opened the same way, and the file is selected in a new tab |
-| `fila://reveal?path=/etc/hosts` | The folder that contains the file |
-| `fila://view?path=/etc/hosts` | The file in its viewer |
-| `fila://info?path=/etc/hosts` | The file’s properties |
-| `fila://search?query=hosts` | A name search starting at `/` |
-| `fila://search?query=hosts&path=/etc` | A name search within `/etc` |
-| `fila://app?bundle=com.example.thing` | The app’s bundle folder |
-| `fila://app?bundle=com.example.thing&container=data` | The app’s data folder |
-| `fila://apps` | Applications |
-| `fila://settings` | Settings |
-
-For `fila://view/…`, an explicit `path` query parameter takes precedence and keeps the existing viewer behavior. URL paths are decoded once.
-
-Fila also adds twelve actions to Shortcuts. Seven of them read: Open in Fila, Reveal in Fila, Open App Container, Get File Info, List Folder, Find Files, and Get Text from File. Five of them write: Create Folder, Copy Item, Move Item, Delete Item, and Write Text to File.
-
-## Build from Source
-
-```sh
-make check            # project and packaging validation
-make harness          # the test suite, on the Mac
-make packages         # roothide and rootless .deb, TrollStore .tipa, and sideload .ipa
-make deb              # roothide .deb
-make deb-rootless     # rootless .deb
-make tipa
-make ipa
-make webdav-tipas     # the Fila WebDAV app, for iOS and for tvOS
-make sim              # Debug build onto the booted simulator
-make install          # build for a connected device and update it
-```
-
-`make check` needs xcodebuild, ldid, dpkg-deb, and zip; building the web UI also needs npm.
-
-Contributor notes are in [AGENTS.md](AGENTS.md).
-
-## License
-
-Fila is available under the [MIT License](LICENSE).
-
-The `.deb` packages are not for the App Store.
-
-Join the community on [Discord](https://discord.gg/vqhDEep2mN).
