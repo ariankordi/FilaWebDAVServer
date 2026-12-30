@@ -75,11 +75,15 @@ DEB_OUTPUT          ?= $(ROOT_DIR)/build/Packages/$(PACKAGE_ID)_$(APP_VERSION)_$
 TIPA_OUTPUT         ?= $(ROOT_DIR)/build/Packages/Fila_$(APP_VERSION).tipa
 IPA_OUTPUT          ?= $(ROOT_DIR)/build/Packages/Fila_$(APP_VERSION).ipa
 
+# The Fila WebDAV app (FilaWebDAVServer), one archive for each platform.
+WEBDAV_TIPA_PREFIX  ?= $(ROOT_DIR)/build/Packages/FilaWebDAV_$(APP_VERSION)
+
 XCODEBUILD_WRAPPER  := $(ROOT_DIR)/Scripts/run-xcodebuild.sh
 DEB_PACKAGER        := $(ROOT_DIR)/Scripts/package-deb.sh
 DEB_VERIFIER        := $(ROOT_DIR)/Scripts/verify-deb.sh
 IPA_PACKAGER        := $(ROOT_DIR)/Scripts/package-ipa.sh
 IPA_VERIFIER        := $(ROOT_DIR)/Scripts/verify-ipa.sh
+WEBDAV_PACKAGER     := $(ROOT_DIR)/Scripts/package-webdav-server.sh
 VERSION_APPLIER     := $(ROOT_DIR)/Scripts/apply-version.sh
 DEVICE_INSTALLER    := $(ROOT_DIR)/Scripts/install-device.sh
 UI_LIBRARY_CHECK    := $(ROOT_DIR)/Scripts/check-ui-libraries.sh
@@ -141,7 +145,7 @@ endif
 	print-ipa-path print-flavor \
 	set-version bump-build require-sdk check remove-stale harness build compile build-sandboxed compile-sandboxed sim vphone \
 	_build-ios _build-ios-sandboxed _package-deb _packages _packages-full _packages-sandboxed \
-	deb deb-roothide deb-rootless deb-all tipa ipa packages install clean
+	deb deb-roothide deb-rootless deb-all tipa ipa webdav-tipas packages install clean
 
 all: packages
 
@@ -160,6 +164,7 @@ help:
 	@echo "  deb-all     Package both the roothide and the rootless .deb"
 	@echo "  tipa        Package the app alone for TrollStore"
 	@echo "  ipa         Package the sandboxed composition for AltStore/SideStore/Sideloadly"
+	@echo "  webdav-tipas  Package the Fila WebDAV app for TrollStore, for iOS and for tvOS"
 	@echo "  packages    All four: both .deb flavours, the .tipa and the .ipa"
 	@echo "  install     Build for FLAVOR and install it on the device via iproxy"
 	@echo "  vphone      Incremental Debug build and serve one .deb for Safari and your preferred package manager (no SSH)"
@@ -223,7 +228,7 @@ check:
 	@test -f "$(CONTROL_TEMPLATE)" || { echo "error: Debian control template is missing" >&2; exit 66; }
 	@command -v zip >/dev/null || { echo "error: zip is required" >&2; exit 69; }
 	@test -f "$(PACKAGE_DIR)/Package.swift" || { echo "error: Packages/FilaKit/Package.swift is missing" >&2; exit 66; }
-	@for script in "$(DEB_PACKAGER)" "$(DEB_VERIFIER)" "$(IPA_PACKAGER)" "$(IPA_VERIFIER)" "$(VERSION_APPLIER)" "$(XCODEBUILD_WRAPPER)" "$(DEVICE_INSTALLER)" "$(UI_LIBRARY_CHECK)" "$(LOCALIZATION_CHECK)" "$(STALE_STRINGS)" "$(ACCESSIBILITY_CHECK)" "$(ARCH_CHECK)" "$(WEBUI_BUILDER)" "$(FLOOR_AUDIT)"; do \
+	@for script in "$(DEB_PACKAGER)" "$(DEB_VERIFIER)" "$(IPA_PACKAGER)" "$(IPA_VERIFIER)" "$(WEBDAV_PACKAGER)" "$(VERSION_APPLIER)" "$(XCODEBUILD_WRAPPER)" "$(DEVICE_INSTALLER)" "$(UI_LIBRARY_CHECK)" "$(LOCALIZATION_CHECK)" "$(STALE_STRINGS)" "$(ACCESSIBILITY_CHECK)" "$(ARCH_CHECK)" "$(WEBUI_BUILDER)" "$(FLOOR_AUDIT)"; do \
 		test -x "$$script" || { echo "error: $$script is not executable" >&2; exit 66; }; \
 	done
 	@for xcconfig in Version Base Development Release; do \
@@ -255,7 +260,7 @@ check:
 			&& { echo "error: $$hook must go through icli; the package does not depend on launchctl" >&2; exit 65; } || true; \
 	done
 	@targets="$$(xcodebuild -project "$(PROJECT)" -list)" || exit $$?; \
-	for target in Filad FilaArchive Fila FilaSandboxed FilaCore FilaLocal FilaPrivileged FilaApplications FilaMusicLibrary FilaSMB FilaWebDAV; do \
+	for target in Filad FilaArchive Fila FilaSandboxed FilaCore FilaLocal FilaPrivileged FilaApplications FilaMusicLibrary FilaSMB FilaWebDAV FilaWebDAVServer; do \
 		grep -Eq "^[[:space:]]*$$target[[:space:]]*$$" <<<"$$targets" \
 			|| { echo "error: missing Xcode target $$target" >&2; exit 65; }; \
 	done
@@ -395,6 +400,10 @@ tipa: build
 # step fail on their machine with nothing they can act on.
 ipa: build-sandboxed
 	"$(IPA_PACKAGER)" "$(SANDBOX_APP_BUNDLE)" ipa "$(IPA_OUTPUT)" "$(APP_VERSION)"
+
+webdav-tipas:
+	DERIVED_DATA="$(DERIVED_DATA)-webdav-server" "$(WEBDAV_PACKAGER)" iOS "$(WEBDAV_TIPA_PREFIX)_iOS.tipa"
+	DERIVED_DATA="$(DERIVED_DATA)-webdav-server" "$(WEBDAV_PACKAGER)" tvOS "$(WEBDAV_TIPA_PREFIX)_tvOS.tipa"
 
 packages: build
 	@$(MAKE) --no-print-directory _build-ios-sandboxed

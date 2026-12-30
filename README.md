@@ -54,6 +54,18 @@ To share a folder with another device, open Settings → File Sharing. Choose a 
 
 To reach a network share, open Settings → Servers, add an SMB server with its address and credentials, and it appears in the sidebar. The same page edits and removes saved servers.
 
+## Fila WebDAV
+
+Fila WebDAV (the `FilaWebDAVServer` target) is a separate, small app that only shares files over WebDAV, for iPhone, iPad and Apple TV on iOS or tvOS 15 or later. Installed with TrollStore, it can share every file the `mobile` user can read.
+
+Press Start and open the address shown at the top in a WebDAV client. Web browsers can download files but cannot list folders, because the app does not include Fila’s web page.
+
+- Sharing is read-only by default, and authentication is off by default.
+- Sharing stops when the app leaves the screen. The device stays awake while sharing.
+- The connection is not encrypted, even with authentication on, so share only on a network you trust.
+
+Settings can be overridden for one launch with arguments named after the properties in [ShareSettings.swift](FilaWebDAVServer/ShareSettings.swift), such as `-rootPath /path`.
+
 ## Links and Shortcuts
 
 Use `fila://` links in Shortcuts or other apps to open a folder, file, or screen. The destination must be reachable in your Fila installation. A `fila://` link only navigates or inspects; no link modifies or deletes files.
@@ -89,6 +101,7 @@ make deb              # roothide .deb
 make deb-rootless     # rootless .deb
 make tipa
 make ipa
+make webdav-tipas     # the Fila WebDAV app, for iOS and for tvOS
 make sim              # Debug build onto the booted simulator
 make install          # build for a connected device and update it
 ```

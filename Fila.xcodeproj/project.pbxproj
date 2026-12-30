@@ -68,6 +68,9 @@
 		FC2000000000000000000028 /* RunestoneThemeSupport in Frameworks */ = {isa = PBXBuildFile; productRef = FC2000000000000000000018 /* RunestoneThemeSupport */; };
 		FC5000000000000000000003 /* SPIndicator in Frameworks */ = {isa = PBXBuildFile; productRef = FC5000000000000000000002 /* SPIndicator */; };
 		FC800000000000000000000B /* FilaSaveAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FA8000000000000000000001 /* FilaSaveAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FD0000000000000000000070 /* FilaProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = FD0000000000000000000060 /* FilaProtocol */; };
+		FD0000000000000000000071 /* FilaFileOps in Frameworks */ = {isa = PBXBuildFile; productRef = FD0000000000000000000061 /* FilaFileOps */; };
+		FD0000000000000000000072 /* FilaRemote in Frameworks */ = {isa = PBXBuildFile; productRef = FD0000000000000000000062 /* FilaRemote */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -281,6 +284,7 @@
 		FB6000000000000000000001 /* FilaSMB.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = FilaSMB.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB7000000000000000000001 /* FilaWebDAV.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = FilaWebDAV.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FC0000000000000000000044 /* Fila.app (sandboxed) */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fila.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FD0000000000000000000044 /* FilaWebDAVServer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilaWebDAVServer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -372,6 +376,11 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			name = "FilaWebDAV (package sources)";
 			path = Packages/FilaKit/Sources/FilaWebDAV;
+			sourceTree = "<group>";
+		};
+		FD0000000000000000000046 /* FilaWebDAVServer */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FilaWebDAVServer;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -485,6 +494,14 @@
 				FC5000000000000000000003 /* SPIndicator in Frameworks */,
 			);
 		};
+		FD0000000000000000000041 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				FD0000000000000000000070 /* FilaProtocol in Frameworks */,
+				FD0000000000000000000071 /* FilaFileOps in Frameworks */,
+				FD0000000000000000000072 /* FilaRemote in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -496,6 +513,7 @@
 				FA1000000000000000000003 /* Filad */,
 				FA7000000000000000000003 /* FilaArchive */,
 				FA8000000000000000000002 /* FilaSaveAction */,
+				FD0000000000000000000046 /* FilaWebDAVServer */,
 				FB1000000000000000000003 /* FilaCore */,
 				FB2000000000000000000003 /* FilaLocal */,
 				FB3000000000000000000003 /* FilaPrivileged */,
@@ -527,6 +545,7 @@
 				FB6000000000000000000001 /* FilaSMB.framework */,
 				FB7000000000000000000001 /* FilaWebDAV.framework */,
 				FC0000000000000000000044 /* Fila.app (sandboxed) */,
+				FD0000000000000000000044 /* FilaWebDAVServer.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -855,6 +874,29 @@
 			productReference = FC0000000000000000000044 /* Fila.app (sandboxed) */;
 			productType = "com.apple.product-type.application";
 		};
+		FD0000000000000000000043 /* FilaWebDAVServer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FD000000000000000000004F /* Build configuration list for PBXNativeTarget "FilaWebDAVServer" */;
+			buildPhases = (
+				FD0000000000000000000040 /* Sources */,
+				FD0000000000000000000041 /* Frameworks */,
+				FD0000000000000000000042 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				FD0000000000000000000046 /* FilaWebDAVServer */,
+			);
+			name = FilaWebDAVServer;
+			packageProductDependencies = (
+				FD0000000000000000000060 /* FilaProtocol */,
+				FD0000000000000000000061 /* FilaFileOps */,
+				FD0000000000000000000062 /* FilaRemote */,
+			);
+			productName = FilaWebDAVServer;
+			productReference = FD0000000000000000000044 /* FilaWebDAVServer.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -875,6 +917,9 @@
 						CreatedOnToolsVersion = 27.0;
 					};
 					FC0000000000000000000043 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					FD0000000000000000000043 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 				};
@@ -924,6 +969,7 @@
 				FB6000000000000000000010 /* FilaSMB */,
 				FB7000000000000000000010 /* FilaWebDAV */,
 				FC0000000000000000000043 /* FilaSandboxed */,
+				FD0000000000000000000043 /* FilaWebDAVServer */,
 			);
 		};
 /* End PBXProject section */
@@ -975,6 +1021,11 @@
 			);
 		};
 		FC0000000000000000000042 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		FD0000000000000000000042 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -1083,6 +1134,11 @@
 			);
 		};
 		FC0000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		FD0000000000000000000040 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
 			);
@@ -1991,6 +2047,52 @@
 			};
 			name = Release;
 		};
+		FD0000000000000000000050 /* Debug configuration for PBXNativeTarget "FilaWebDAVServer" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Fila WebDAV";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = filawebdav.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,3";
+			};
+			name = Debug;
+		};
+		FD0000000000000000000051 /* Release configuration for PBXNativeTarget "FilaWebDAVServer" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Fila WebDAV";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = filawebdav.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,3";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -2095,6 +2197,14 @@
 			buildConfigurations = (
 				FC0000000000000000000050 /* Debug configuration for PBXNativeTarget "FilaSandboxed" */,
 				FC0000000000000000000051 /* Release configuration for PBXNativeTarget "FilaSandboxed" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		FD000000000000000000004F /* Build configuration list for PBXNativeTarget "FilaWebDAVServer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FD0000000000000000000050 /* Debug configuration for PBXNativeTarget "FilaWebDAVServer" */,
+				FD0000000000000000000051 /* Release configuration for PBXNativeTarget "FilaWebDAVServer" */,
 			);
 			defaultConfigurationName = Release;
 		};
@@ -2284,6 +2394,18 @@
 			isa = XCSwiftPackageProductDependency;
 			package = FA5000000000000000000001 /* XCRemoteSwiftPackageReference "SPIndicator" */;
 			productName = SPIndicator;
+		};
+		FD0000000000000000000060 /* FilaProtocol */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FilaProtocol;
+		};
+		FD0000000000000000000061 /* FilaFileOps */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FilaFileOps;
+		};
+		FD0000000000000000000062 /* FilaRemote */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FilaRemote;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
